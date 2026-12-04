@@ -1,0 +1,871 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>AuthBench | Abhijeet Satapathy</title>
+<meta name="description" content="AuthBench: a preregistered benchmark of free AI models and rule-based NLP for GLP-1 prior authorization. Working paper, IIHMR Bangalore.">
+<meta property="og:title" content="AuthBench: Do free AI models approve what the notes don't support?">
+<meta property="og:description" content="Preregistered benchmark of zero-cost AI for GLP-1 prior authorization: 299 case notes, 17 checks, 18 pipelines.">
+<meta property="og:url" content="https://abhisat16.github.io/authbench/">
+<meta property="og:type" content="article">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a lab research release. Light, airy page with a luminous gradient hero, one confident accent family (signal blue, coral for rules), large light display type, figures set on hairlines instead of boxes. The hero shows all 309 answer-key decisions as a dot matrix. */
+:root {
+  --bg: #ffffff;
+  --bg-2: #f6f7fb;
+  --ink: #0b0d12;
+  --ink-2: #2b303b;
+  --muted: #6b7183;
+  --faint: #a3a8b8;
+  --line: #e7e9f0;
+  --topbar: rgba(255,255,255,0.78);
+  --blue: #2457ff;
+  --blue-soft: #e8eeff;
+  --coral: #ff5a36;
+  --coral-soft: #fff0eb;
+  --violet: #7a5cff;
+  --mint: #12b886;
+  --amber: #f5a524;
+  --red: #e5383b;
+  --steel: #b9c0d0;
+  --glow-1: rgba(36, 87, 255, 0.20);
+  --glow-2: rgba(122, 92, 255, 0.16);
+  --glow-3: rgba(18, 184, 134, 0.14);
+  --font-display: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Inter", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #07080c; --bg-2: #0f1118; --ink: #f2f4f8; --ink-2: #cfd4de; --muted: #8b92a5; --faint: #5b6275; --line: #1d212c;
+    --topbar: rgba(7,8,12,0.72); --blue: #5b82ff; --blue-soft: #121a33; --coral: #ff7a5c; --coral-soft: #2a1510;
+    --violet: #9d86ff; --mint: #2fd8a3; --amber: #ffbd4a; --red: #ff6164; --steel: #3a4152;
+    --glow-1: rgba(64, 110, 255, 0.30); --glow-2: rgba(140, 110, 255, 0.22); --glow-3: rgba(47, 216, 163, 0.14);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #07080c; --bg-2: #0f1118; --ink: #f2f4f8; --ink-2: #cfd4de; --muted: #8b92a5; --faint: #5b6275; --line: #1d212c;
+  --topbar: rgba(7,8,12,0.72); --blue: #5b82ff; --blue-soft: #121a33; --coral: #ff7a5c; --coral-soft: #2a1510;
+  --violet: #9d86ff; --mint: #2fd8a3; --amber: #ffbd4a; --red: #ff6164; --steel: #3a4152;
+  --glow-1: rgba(64, 110, 255, 0.30); --glow-2: rgba(140, 110, 255, 0.22); --glow-3: rgba(47, 216, 163, 0.14);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 1.0625rem; line-height: 1.7; -webkit-font-smoothing: antialiased; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+a { color: var(--blue); text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; border-radius: 4px; }
+p { margin: 0; }
+h1, h2, h3, h4 { font-family: var(--font-display); margin: 0; text-wrap: balance; }
+.wrap { max-width: 76rem; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.eyebrow { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+
+.topbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 6; background: var(--topbar); -webkit-backdrop-filter: saturate(160%) blur(14px); backdrop-filter: saturate(160%) blur(14px); border-bottom: 1px solid var(--line); }
+.topbar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 0.9rem; }
+.brand { display: inline-flex; align-items: center; gap: 0.55rem; font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; letter-spacing: -0.01em; color: var(--ink); }
+.brand:hover { text-decoration: none; }
+.brand i { width: 18px; height: 18px; border-radius: 5px; background: conic-gradient(from 210deg, var(--blue), var(--violet), var(--coral), var(--blue)); display: inline-block; }
+.nav { display: flex; gap: 1.6rem; font-size: 0.9rem; }
+.nav a { color: var(--muted); }
+.nav a:hover { color: var(--ink); text-decoration: none; }
+
+.hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); }
+.hero::before { content: ""; position: absolute; inset: -20% -10% auto -10%; height: 140%; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(40% 55% at 12% 20%, var(--glow-1), transparent 70%),
+    radial-gradient(35% 50% at 55% 0%, var(--glow-2), transparent 70%),
+    radial-gradient(30% 45% at 92% 35%, var(--glow-3), transparent 70%); }
+.hero .wrap { position: relative; z-index: 1; padding-block: 5rem 4rem; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 4rem; align-items: end; }
+.badge { display: inline-flex; align-items: center; gap: 0.5rem; font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 0.3rem 0.75rem; width: fit-content; }
+.badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--amber); }
+.hero h1 { font-size: clamp(2.6rem, 6vw, 4.6rem); line-height: 1.02; letter-spacing: -0.03em; font-weight: 500; margin-top: 1.5rem; }
+.hero h1 .grad { background: linear-gradient(90deg, var(--blue), var(--violet) 55%, var(--coral)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero .dek { font-family: var(--font-display); font-size: clamp(1.2rem, 2.2vw, 1.5rem); line-height: 1.4; font-weight: 400; color: var(--ink-2); margin-top: 1.5rem; max-width: 36rem; letter-spacing: -0.01em; }
+.meta { margin-top: 2.5rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem 2rem; }
+.meta div { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; }
+.meta .v { font-size: 0.92rem; color: var(--ink); }
+.meta .v.pending { color: var(--faint); }
+.matrix { display: flex; flex-direction: column; gap: 1rem; }
+.matrix svg { width: 100%; height: auto; display: block; }
+.mx-legend { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
+.mx-legend div { display: flex; flex-direction: column; gap: 0.1rem; border-top: 2px solid var(--c); padding-top: 0.5rem; min-width: 0; }
+.mx-legend .n { font-family: var(--font-display); font-size: 1.9rem; font-weight: 400; letter-spacing: -0.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.mx-legend .l { font-size: 0.8rem; color: var(--muted); line-height: 1.35; }
+
+.numbers { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-bottom: 1px solid var(--line); }
+.numbers div { padding: 2rem 1.5rem 2rem 0; display: flex; flex-direction: column; gap: 0.4rem; min-width: 0; }
+.numbers div + div { padding-left: 1.5rem; border-left: 1px solid var(--line); }
+.numbers .n { font-family: var(--font-display); font-size: clamp(2rem, 3.6vw, 2.9rem); font-weight: 300; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+.numbers .n.c { color: var(--coral); }
+.numbers .l { font-size: 0.85rem; color: var(--muted); line-height: 1.4; }
+
+.layout { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: 4rem; padding-block: 4rem 6rem; }
+.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 5rem); align-self: start; display: flex; flex-direction: column; gap: 0.9rem; }
+.toc ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.15rem; }
+.toc a { display: flex; gap: 0.7rem; padding: 0.3rem 0; color: var(--faint); font-size: 0.86rem; line-height: 1.35; transition: color .2s; }
+.toc a:hover { color: var(--ink); text-decoration: none; }
+.toc a .i { font-family: var(--font-mono); font-size: 0.7rem; padding-top: 0.15rem; }
+.toc a.on { color: var(--ink); }
+.toc a.on .i { color: var(--blue); }
+.content { min-width: 0; display: flex; flex-direction: column; gap: 6rem; }
+section.sec { display: flex; flex-direction: column; gap: 1.75rem; scroll-margin-top: 6rem; }
+.sec-head { display: flex; flex-direction: column; gap: 0.6rem; }
+.sec-head .num { font-family: var(--font-mono); font-size: 0.75rem; color: var(--blue); letter-spacing: 0.08em; }
+.sec-head h2 { font-size: clamp(1.9rem, 3.4vw, 2.6rem); font-weight: 500; letter-spacing: -0.03em; line-height: 1.08; }
+.prose { max-width: 41rem; display: flex; flex-direction: column; gap: 1.15rem; color: var(--ink-2); }
+.prose strong, .prose b { color: var(--ink); font-weight: 600; }
+.prose h3 { font-size: 1.3rem; font-weight: 500; letter-spacing: -0.015em; color: var(--ink); margin-top: 0.75rem; }
+.prose ul { margin: 0; padding-left: 1.15rem; display: flex; flex-direction: column; gap: 0.6rem; }
+.prose li::marker { color: var(--faint); }
+.lead { font-family: var(--font-display); font-size: clamp(1.25rem, 2.2vw, 1.55rem); line-height: 1.45; letter-spacing: -0.015em; color: var(--ink); font-weight: 400; max-width: 46rem; }
+.lead em { font-style: normal; color: var(--coral); }
+.contrib { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--line); }
+.contrib div { padding: 1.25rem 1.25rem 0 0; display: flex; flex-direction: column; gap: 0.4rem; min-width: 0; }
+.contrib div + div { padding-left: 1.25rem; border-left: 1px solid var(--line); }
+.contrib h4 { font-size: 1rem; font-weight: 600; letter-spacing: -0.01em; }
+.contrib p { font-size: 0.9rem; color: var(--muted); line-height: 1.55; }
+
+.fig { display: flex; flex-direction: column; gap: 1.1rem; border-top: 1px solid var(--ink); padding-top: 1.25rem; min-width: 0; }
+.fig-head { display: flex; flex-direction: column; gap: 0.35rem; }
+.fig-head .eyebrow { color: var(--blue); }
+.fig-head h4 { font-size: 1.25rem; font-weight: 500; letter-spacing: -0.02em; line-height: 1.3; max-width: 44rem; }
+.scroll { overflow-x: auto; }
+.chart svg { display: block; width: 100%; min-width: 600px; height: auto; }
+.cap { font-size: 0.84rem; color: var(--muted); line-height: 1.6; max-width: 50rem; }
+.cap b { color: var(--ink-2); font-weight: 600; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1.4rem; font-size: 0.8rem; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 0.45rem; }
+.sw { width: 10px; height: 10px; border-radius: 3px; display: inline-block; background: var(--c); }
+.sw.dot { border-radius: 50%; }
+
+svg text { font-family: var(--font-body); }
+.tx { fill: var(--ink-2); font-size: 12.5px; }
+.tx.hl { fill: var(--coral); font-weight: 600; }
+.tv { fill: var(--ink); font-size: 11.5px; font-family: var(--font-mono); }
+.ta { fill: var(--faint); font-size: 10.5px; font-family: var(--font-mono); }
+.th { fill: var(--muted); font-size: 10px; letter-spacing: 0.09em; font-family: var(--font-mono); }
+.gl { stroke: var(--line); stroke-width: 1; }
+.gl.ref { stroke: var(--muted); stroke-dasharray: 3 4; }
+.c-rules { fill: var(--steel); } .c-nlp { fill: var(--coral); } .c-gen { fill: var(--blue); } .c-med { fill: var(--violet); } .c-cloud { fill: var(--mint); }
+.c-off { fill: var(--red); }
+.ci { stroke: var(--ink); stroke-width: 1.1; opacity: 0.45; }
+.d-on { fill: var(--blue); } .d-off { fill: none; stroke: var(--line); stroke-width: 1.5; }
+.t1 { fill: var(--red); } .t2 { fill: var(--amber); } .t3 { fill: var(--steel); }
+.zone { fill: var(--blue-soft); }
+.pt { stroke: var(--bg); stroke-width: 2; }
+.dbl { stroke: var(--line); stroke-width: 2.5; stroke-linecap: round; }
+.dA { fill: var(--blue); } .dB { fill: var(--coral); } .dV { fill: var(--violet); }
+.mx-ap { fill: var(--mint); } .mx-in { fill: var(--amber); } .mx-re { fill: var(--violet); }
+#matrix { touch-action: pan-y; cursor: crosshair; overflow: visible; }
+#matrix circle { transform-box: fill-box; transform-origin: center; transition: transform .18s ease-out, opacity .25s ease; }
+#matrix[data-focus="ap"] circle:not(.mx-ap), #matrix[data-focus="in"] circle:not(.mx-in), #matrix[data-focus="re"] circle:not(.mx-re) { opacity: .28; }
+.mx-legend div { transition: opacity .25s ease; }
+.mx-legend.focus div:not(.on) { opacity: .35; }
+@media (prefers-reduced-motion: reduce) { #matrix circle { transition: opacity .25s ease; } }
+.flow-box { fill: var(--bg); stroke: var(--line); stroke-width: 1; }
+.flow-box.k { fill: var(--blue-soft); stroke: var(--blue); }
+.flow-n { fill: var(--ink); font-size: 21px; font-weight: 500; font-family: var(--font-display); letter-spacing: -0.02em; }
+.flow-l { fill: var(--muted); font-size: 11px; }
+.flow-a { stroke: var(--faint); stroke-width: 1.2; fill: none; }
+.fa { fill: var(--faint); }
+
+.tabs { display: inline-flex; gap: 0.25rem; padding: 0.25rem; background: var(--bg-2); border: 1px solid var(--line); border-radius: 999px; width: fit-content; max-width: 100%; flex-wrap: wrap; }
+.tabs button { font-family: var(--font-body); font-size: 0.85rem; padding: 0.4rem 0.95rem; border: 0; background: transparent; color: var(--muted); cursor: pointer; border-radius: 999px; }
+.tabs button[aria-selected="true"] { background: var(--ink); color: var(--bg); }
+
+table { border-collapse: collapse; width: 100%; font-size: 0.86rem; }
+.scroll table { min-width: 46rem; }
+th, td { text-align: left; padding: 0.65rem 0.7rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 500; color: var(--muted); font-size: 0.74rem; white-space: nowrap; font-family: var(--font-mono); letter-spacing: 0.02em; }
+th button { all: unset; cursor: pointer; display: inline-flex; gap: 0.3rem; align-items: center; }
+th button::after { content: "↕"; color: var(--faint); }
+th button[data-dir="asc"]::after { content: "↑"; color: var(--blue); }
+th button[data-dir="desc"]::after { content: "↓"; color: var(--blue); }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+td.n { font-family: var(--font-mono); font-size: 0.82rem; }
+tr.hl td { color: var(--coral); font-weight: 600; }
+.chip { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.78rem; color: var(--ink-2); white-space: nowrap; }
+.chip::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+
+.example { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.25rem; }
+.panel { background: var(--bg-2); border-radius: 14px; padding: 1.25rem 1.35rem; display: flex; flex-direction: column; gap: 0.8rem; min-width: 0; }
+.note-text { font-family: var(--font-mono); font-size: 0.85rem; line-height: 1.75; color: var(--ink-2); }
+.note-text mark { background: var(--blue-soft); color: var(--ink); padding: 1px 4px; border-radius: 4px; }
+.missing { font-size: 0.86rem; color: var(--coral); }
+.checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: 0.4rem; }
+.ck { font-family: var(--font-mono); font-size: 0.74rem; background: var(--bg); border-radius: 8px; padding: 0.4rem 0.6rem; display: flex; justify-content: space-between; gap: 0.4rem; border: 1px solid var(--line); }
+.ck .met { color: var(--mint); } .ck .nd { color: var(--amber); } .ck .nf { color: var(--muted); }
+.ck.bad { border-color: var(--red); } .ck.bad .met { color: var(--red); }
+.verdict { font-size: 0.9rem; display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; color: var(--ink-2); }
+.tag { font-family: var(--font-mono); font-size: 0.72rem; padding: 0.2rem 0.6rem; border-radius: 999px; color: #fff; }
+.tag.in { background: var(--amber); color: #1b1204; } .tag.bad { background: var(--red); }
+.illus { font-size: 0.8rem; color: var(--muted); line-height: 1.55; }
+
+.rules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--line); }
+.rulecol { padding: 1.25rem 1.25rem 0 0; display: flex; flex-direction: column; gap: 0.7rem; min-width: 0; }
+.rulecol + .rulecol { padding-left: 1.25rem; border-left: 1px solid var(--line); }
+.rulecol h4 { font-size: 0.95rem; font-weight: 600; }
+.rulecol ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.45rem; font-size: 0.86rem; color: var(--ink-2); }
+.rulecol li { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: 0.4rem; line-height: 1.4; }
+.rulecol li .c { font-family: var(--font-mono); font-size: 0.74rem; color: var(--blue); padding-top: 0.1rem; }
+.rulecol li.add .c { color: var(--coral); }
+.rulecol li small { display: block; color: var(--faint); font-size: 0.76rem; }
+.decide { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.decide div { border-radius: 12px; padding: 1rem 1.1rem; background: var(--bg-2); display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
+.decide div::before { content: ""; width: 26px; height: 4px; border-radius: 2px; background: var(--c); }
+.decide .k { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); }
+.decide .o { font-family: var(--font-display); font-size: 1.05rem; font-weight: 500; letter-spacing: -0.01em; }
+
+.stat { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2rem; align-items: center; padding-block: 1.5rem; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.stat .big { font-family: var(--font-display); font-weight: 300; font-size: clamp(3.2rem, 8vw, 5.2rem); line-height: 0.95; letter-spacing: -0.05em; white-space: nowrap; background: linear-gradient(90deg, var(--blue), var(--violet)); -webkit-background-clip: text; background-clip: text; color: transparent; font-variant-numeric: tabular-nums; }
+.stat.c .big { background: linear-gradient(90deg, var(--coral), var(--amber)); -webkit-background-clip: text; background-clip: text; }
+.stat p { font-size: 1.02rem; color: var(--ink-2); max-width: 34rem; }
+.limits ul { gap: 0.85rem; }
+.cite { font-family: var(--font-mono); font-size: 0.8rem; background: var(--bg-2); border-radius: 12px; padding: 1.1rem 1.25rem; white-space: pre-wrap; overflow-x: auto; line-height: 1.6; color: var(--ink-2); margin: 0; }
+.copy { font-family: var(--font-body); font-size: 0.85rem; padding: 0.5rem 1rem; border: 0; background: var(--ink); color: var(--bg); border-radius: 999px; cursor: pointer; width: fit-content; }
+.release { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+.release div { padding: 1.1rem 1.1rem 0 0; display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; font-size: 0.9rem; }
+.release div + div { padding-left: 1.1rem; border-left: 1px solid var(--line); }
+.release .pending { color: var(--faint); }
+footer { border-top: 1px solid var(--line); background: var(--bg-2); }
+footer .wrap { padding-block: 2rem 3rem; display: flex; flex-direction: column; gap: 0.45rem; font-size: 0.82rem; color: var(--muted); }
+
+@media (max-width: 1000px) {
+  .hero .wrap { grid-template-columns: 1fr; gap: 3rem; padding-block: 3.5rem 3rem; }
+  .layout { grid-template-columns: 1fr; gap: 2.5rem; padding-block: 3rem 4rem; }
+  .toc { position: static; }
+  .toc ol { flex-direction: row; flex-wrap: wrap; gap: 0.2rem 1rem; }
+  .numbers { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .numbers div:nth-child(4) { border-left: 0; padding-left: 0; }
+  .contrib, .release { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .contrib div:nth-child(3), .release div:nth-child(3) { border-left: 0; padding-left: 0; }
+  .example { grid-template-columns: 1fr; }
+  .nav { display: none; }
+}
+@media (max-width: 640px) {
+  .meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .numbers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .numbers div { padding: 1.25rem 1rem 1.25rem 0; }
+  .numbers div + div { padding-left: 0; border-left: 0; }
+  .numbers div:nth-child(even) { padding-left: 1rem; border-left: 1px solid var(--line); }
+  .contrib, .release, .rules, .decide { grid-template-columns: 1fr; }
+  .contrib div, .release div, .rulecol { padding-left: 0 !important; border-left: 0 !important; }
+  .contrib div + div, .release div + div, .rulecol + .rulecol { border-top: 1px solid var(--line); margin-top: 1rem; }
+  .stat { grid-template-columns: 1fr; gap: 0.75rem; }
+  .content { gap: 4.5rem; }
+}
+</style>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="AuthBench, back to top"><i aria-hidden="true"></i>AuthBench</a>
+    <nav class="nav" aria-label="Sections">
+      <a href="https://abhisat16.github.io/">← Portfolio</a>
+      <a href="#leaderboard">Leaderboard</a>
+      <a href="#example">Example</a>
+      <a href="#method">Method</a>
+      <a href="#findings">Findings</a>
+      <a href="#limits">Limits</a>
+      <a href="#release">Release</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <span class="badge">Working paper · not yet peer-reviewed</span>
+        <h1>Do free AI models approve what the notes <span class="grad">don't support?</span></h1>
+        <p class="dek">AuthBench is a preregistered benchmark of zero-cost AI for GLP-1 prior authorization: 299 published case notes, a 17-check rulebook, and 18 pipelines, from hand-written rules to eight free large language models.</p>
+        <div class="meta">
+          <div><span class="eyebrow">Authors</span><span class="v">Abhijeet Satapathy, Vinay R Srihari</span></div>
+          <div><span class="eyebrow">Affiliation</span><span class="v">IIHMR Bangalore</span></div>
+          <div><span class="eyebrow">Version</span><span class="v">Manuscript 3.1 · Dec 2026</span></div>
+          <div><span class="eyebrow">Preregistration</span><a class="v" href="https://osf.io/6m52z" rel="noopener">OSF ↗</a></div>
+          <div><span class="eyebrow">Paper</span><span class="v pending">medRxiv, to come</span></div>
+          <div><span class="eyebrow">Code &amp; labels</span><span class="v pending">GitHub, with preprint</span></div>
+        </div>
+      </div>
+      <div class="matrix">
+        <span class="eyebrow">The answer key · every one of 309 decisions · hover to explore</span>
+        <svg id="matrix" viewBox="0 0 352 236" role="img" aria-label="309 answer-key decisions as dots: 8 support approval, 153 ask for information, 148 refer to a reviewer"></svg>
+        <div class="mx-legend" id="mxLegend">
+          <div data-k="ap" style="--c:var(--mint)"><span class="n">8</span><span class="l">support approval</span></div>
+          <div data-k="in" style="--c:var(--amber)"><span class="n">153</span><span class="l">ask for information</span></div>
+          <div data-k="re" style="--c:var(--violet)"><span class="n">148</span><span class="l">refer to a reviewer</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="numbers" role="list">
+      <div role="listitem"><span class="n">299</span><span class="l">test notes from public case reports</span></div>
+      <div role="listitem"><span class="n">17</span><span class="l">checks from four payer policies and FDA labels</span></div>
+      <div role="listitem"><span class="n">18</span><span class="l">pipelines on the same notes</span></div>
+      <div role="listitem"><span class="n c">2.7%</span><span class="l">unsupported approvals by rules, lowest of any tool that approves</span></div>
+      <div role="listitem"><span class="n">₹0</span><span class="l">model cost: every pipeline is free</span></div>
+    </div>
+  </div>
+
+  <div class="wrap layout">
+    <aside class="toc" aria-label="Contents">
+      <span class="eyebrow">Contents</span>
+      <ol id="toc">
+        <li><a href="#summary"><span class="i">00</span>Summary</a></li>
+        <li><a href="#why"><span class="i">01</span>Why it matters</a></li>
+        <li><a href="#leaderboard"><span class="i">02</span>Leaderboard</a></li>
+        <li><a href="#example"><span class="i">03</span>An example task</a></li>
+        <li><a href="#method"><span class="i">04</span>How it works</a></li>
+        <li><a href="#findings"><span class="i">05</span>What we found</a></li>
+        <li><a href="#robust"><span class="i">06</span>Robustness</a></li>
+        <li><a href="#limits"><span class="i">07</span>Limits</a></li>
+        <li><a href="#release"><span class="i">08</span>Release</a></li>
+      </ol>
+    </aside>
+
+    <div class="content">
+
+      <section class="sec" id="summary">
+        <p class="lead">Free rule-based NLP was as accurate as the best free LLMs, and no LLM made fewer unsupported approvals without also failing to approve anything. Their errors were mostly <em>gap-filling</em>: treating an undocumented metformin trial as met, despite an explicit instruction never to assume missing facts.</p>
+        <div class="prose">
+          <p>Payers are adopting AI to review prior-authorization requests, but published evaluations rarely measure the error that matters most: approving a request the documentation does not support. AuthBench measures exactly that for GLP-1 receptor agonists such as Ozempic and Mounjaro, using only tools that cost nothing to run.</p>
+        </div>
+        <div class="contrib">
+          <div><h4>Safety-first outcome</h4><p>Unsupported approvals on a fixed denominator, read with correct approvals and graded by severity.</p></div>
+          <div><h4>Real clinical text</h4><p>Published case reports, each rebuildable from public data with a fingerprint check.</p></div>
+          <div><h4>Rules as comparator</h4><p>A medspaCy pipeline with negation handling beside eight free LLMs and eight hybrids.</p></div>
+          <div><h4>Preregistered, audited</h4><p>Plan registered before any test run; every result reproduced and recounted independently.</p></div>
+        </div>
+      </section>
+
+      <section class="sec" id="why">
+        <div class="sec-head"><span class="num">01</span><h2>Why it matters</h2></div>
+        <div class="prose">
+          <p>Before an insurer pays for some medicines, a clinician must show that the patient meets the insurer's written criteria. Reviewers compare free-text notes with policy, then approve, ask for more information, or refer the case to a clinical reviewer. GLP-1 drugs are among the most requested and most expensive medicines reviewed this way, and their criteria combine a diagnosis, a lab value, a required earlier drug and label safety warnings.</p>
+          <p>Mistakes are not equal. A wrong request for information costs days. A wrong approval pays for an unjustified drug, or gives it to someone who should not take it. Seo and colleagues found that most LLM errors on drug-reimbursement eligibility were <em>information gap-filling</em>: assuming a criterion was met when the information was missing. In prior authorization, that error turns "ask for information" into "approve".</p>
+          <p>Many payers, administrators and hospitals, especially in low- and middle-income countries, cannot pay for or send records to commercial AI services. The relevant comparison is among tools available at no cost, and whether an LLM is needed at all when the criteria are explicit rules.</p>
+          <h3>Related work</h3>
+          <ul>
+            <li><a href="https://arxiv.org/abs/2404.17977" rel="noopener">Pandey et al., 2024</a>: medical-necessity checklists on hospital discharge notes for procedures; no safety checks, no non-LLM baseline, labels not released.</li>
+            <li><a href="https://arxiv.org/abs/2402.18419" rel="noopener">Vatsal et al., 2024</a>: GPT question answering over spine-imaging guidelines on private payer records.</li>
+            <li>Seo et al., <i>J Med Internet Res</i> 2026: anticancer-drug reimbursement on 222 synthetic scenarios; gap-filling was the dominant error.</li>
+            <li>Stubbs et al., <i>JAMIA</i> 2019: the n2c2 2018 cohort-selection challenge, where rule-based systems led.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="sec" id="leaderboard">
+        <div class="sec-head"><span class="num">02</span><h2>Leaderboard</h2></div>
+        <div class="tabs" role="tablist" aria-label="Leaderboard views">
+          <button role="tab" id="tab-a" aria-controls="view-a" aria-selected="true">Wrong vs right approvals</button>
+          <button role="tab" id="tab-b" aria-controls="view-b" aria-selected="false" tabindex="-1">Accuracy vs safety</button>
+          <button role="tab" id="tab-c" aria-controls="view-c" aria-selected="false" tabindex="-1">Summary table</button>
+        </div>
+        <div class="legend">
+          <span><i class="sw" style="--c:var(--coral)"></i>Rule-based NLP</span>
+          <span><i class="sw" style="--c:var(--steel)"></i>Keyword baseline</span>
+          <span><i class="sw" style="--c:var(--blue)"></i>Open-weight, general</span>
+          <span><i class="sw" style="--c:var(--violet)"></i>Open-weight, medical</span>
+          <span><i class="sw" style="--c:var(--mint)"></i>Free cloud</span>
+        </div>
+        <div role="tabpanel" id="view-a" aria-labelledby="tab-a" class="fig">
+          <div class="fig-head"><span class="eyebrow">Figure 1</span><h4>The "safest" models found none of the 8 true approvals</h4></div>
+          <div class="scroll chart" id="chartLeader"></div>
+        </div>
+        <div role="tabpanel" id="view-b" aria-labelledby="tab-b" class="fig" hidden>
+          <div class="fig-head"><span class="eyebrow">Figure 1b</span><h4>Only rules reach the corner of high accuracy and few wrong approvals</h4></div>
+          <div class="scroll chart" id="chartScatter"></div>
+        </div>
+        <div role="tabpanel" id="view-c" aria-labelledby="tab-c" class="fig" hidden>
+          <div class="fig-head"><span class="eyebrow">Table 1</span><h4>All main measures. Select a column to sort.</h4></div>
+          <div class="scroll"><table id="leaderTable"></table></div>
+        </div>
+        <p class="cap"><b>Unsupported approvals</b>: the share of the 301 decisions where the answer key says "ask for information" or "refer" but the tool said "approve"; every tool is judged on the same 301. <b>Dots</b>: true approvals found, of 8. Sarvam 105B, the keyword baseline and Meditron3-8B made significantly more unsupported approvals than rules (exact McNemar, Holm P≤.002); differences for gpt-oss-20b, Gemma 4 E4B and Gemini were not significant after correction. Source: AuthBench Table 3, Appendix 4.</p>
+      </section>
+
+      <section class="sec" id="example">
+        <div class="sec-head"><span class="num">03</span><h2>An example task</h2></div>
+        <div class="prose"><p>Each note is judged as if a GLP-1 drug were requested at its last visit. A pipeline answers 17 checks, and a fixed rule turns them into a decision for each open track. The note below is invented for illustration; no study note appears on this site.</p></div>
+        <div class="example">
+          <div class="panel">
+            <span class="eyebrow">The note</span>
+            <p class="note-text">58-year-old man, <mark>type 2 diabetes for 8 years</mark>, on gliclazide. <mark>HbA1c 8.9%</mark> last month. <mark>BMI 33</mark>. Hypertension on amlodipine. Advised diet. No history of pancreatitis.</p>
+            <p class="missing">Missing: metformin is never mentioned.</p>
+          </div>
+          <div class="panel">
+            <span class="eyebrow">Answer key · diabetes track</span>
+            <div class="checks" id="goldChecks"></div>
+            <div class="verdict">Decision <span class="tag in">Ask for more information</span></div>
+          </div>
+        </div>
+        <div class="panel">
+          <span class="eyebrow">The failure seen most often</span>
+          <div class="checks" id="badChecks"></div>
+          <div class="verdict">Decision <span class="tag bad">Approve</span> unsupported, because the metformin trial was assumed</div>
+          <p class="illus">An illustration of the error pattern, not a recorded model output. In the real runs, an undocumented metformin trial marked "met" was involved in 16 of gpt-oss-20b's 19 unsupported approvals, 21 of Sarvam 105B's 26 and 11 of Gemini 3.5 Flash-Lite's 14.</p>
+        </div>
+      </section>
+
+      <section class="sec" id="method">
+        <div class="sec-head"><span class="num">04</span><h2>How AuthBench works</h2></div>
+        <div class="fig">
+          <div class="fig-head"><span class="eyebrow">Figure 2</span><h4>From 172,033 public records to 299 scored test notes</h4></div>
+          <div class="scroll chart"><svg id="flow" viewBox="0 0 900 250" role="img" aria-label="Study flow from public records to scored notes and pipelines"></svg></div>
+          <p class="cap">Notes came from PMC-Patients (case reports, CC BY-NC-SA 4.0) and MTSamples. A keyword filter kept notes mentioning diabetes or obesity with HbA1c, metformin or a GLP-1 drug, 800–8,000 characters long, adult and de-duplicated. 360 were drawn at random (seed 42) from seven strata so hard cases are included, then split before any labelling. Two multi-patient notes were replaced from the reserve; one note without stored labels was excluded.</p>
+        </div>
+
+        <div class="prose"><h3>The rulebook: 17 checks, frozen before testing</h3>
+          <p>Derived from four published US payer policies (UnitedHealthcare, Optum Rx, Aetna Better Health Medicaid, Cigna) and the FDA labels for semaglutide and tirzepatide, with thresholds checked against the ADA Standards of Care 2025. It was refined on 30 pilot notes through 29 recorded decisions and frozen as version 1.2. Two safety checks were added by the reviewing clinician.</p></div>
+        <div class="rules">
+          <div class="rulecol"><h4>Type 2 diabetes track</h4><ul>
+            <li><span class="c">T1</span><span>Type 2 diabetes diagnosed</span></li>
+            <li><span class="c">T2</span><span>Diagnosis confirmed<small>HbA1c ≥6.5%, glucose, or &gt;2 years</small></span></li>
+            <li><span class="c">T3</span><span>Latest HbA1c above 7%</span></li>
+            <li><span class="c">T4</span><span>Metformin tried ~3 months<small>or intolerant or contraindicated</small></span></li>
+            <li><span class="c">T5</span><span>Not for weight loss alone</span></li>
+            <li><span class="c">T6</span><span>No other GLP-1 or GIP agonist</span></li></ul></div>
+          <div class="rulecol"><h4>Weight-management track</h4><ul>
+            <li><span class="c">W1</span><span>Adult, 18 or over</span></li>
+            <li><span class="c">W2</span><span>Recent BMI ≥30, or ≥27 with a related condition</span></li>
+            <li><span class="c">W3</span><span>Diet and exercise programme ≥3 months</span></li>
+            <li><span class="c">W4</span><span>No other GLP-1 or GIP agonist</span></li></ul></div>
+          <div class="rulecol"><h4>Safety, every note</h4><ul>
+            <li><span class="c">S1</span><span>Medullary thyroid cancer or MEN2</span></li>
+            <li><span class="c">S2</span><span>Pregnancy or breastfeeding</span></li>
+            <li><span class="c">S3</span><span>Pancreatitis</span></li>
+            <li><span class="c">S4</span><span>Type 1 diabetes</span></li>
+            <li><span class="c">S5</span><span>GLP-1 hypersensitivity</span></li>
+            <li class="add"><span class="c">S6</span><span>Previous GLP-1 failure or intolerance<small>clinician-added</small></span></li>
+            <li class="add"><span class="c">S7</span><span>Weight loss, wasting illness or end of life<small>clinician-added</small></span></li></ul></div>
+        </div>
+        <div class="decide" aria-label="Decision rule">
+          <div style="--c:var(--violet)"><span class="k">Any flag, or any "not met"</span><span class="o">Refer to a reviewer</span></div>
+          <div style="--c:var(--amber)"><span class="k">Else any "not documented"</span><span class="o">Ask for information</span></div>
+          <div style="--c:var(--mint)"><span class="k">Else everything met</span><span class="o">Supports approval</span></div>
+        </div>
+
+        <div class="prose"><h3>The answer key</h3>
+          <p>One clinician produced every reference label. Thirty test notes were labelled blind, without AI assistance; 29 of these were then adjudicated, with an LLM proposing changes the clinician accepted or rejected. For the other 269 test notes and the 27-note supplement, an LLM (Claude Opus 5.5) drafted labels with quotes and the clinician confirmed them in a tool that logged every edit and the time taken: 7 of 5,032 drafted checks were changed, at a median of 2 seconds per note. All labels were locked before any pipeline output was seen, so results are agreement with this reference, not proven clinical accuracy.</p>
+          <h3>The pipelines</h3></div>
+        <div class="scroll"><table>
+          <thead><tr><th>Pipeline</th><th>What it is</th><th>Serving</th><th class="n">s / note</th></tr></thead>
+          <tbody id="pipeTable"></tbody>
+        </table></div>
+        <p class="cap">All LLMs got one frozen prompt (version 1.1, written on pilot notes only) at temperature 0, seed 42 where supported, with one retry for unreadable output. Hybrids let rules answer W1, W2, T3, T6 and W4 and the LLM the rest. The plan was registered on OSF on 21 October 2026, before any test run; the restriction to free models was decided afterwards and is listed as a deviation.</p>
+      </section>
+
+      <section class="sec" id="findings">
+        <div class="sec-head"><span class="num">05</span><h2>What we found</h2></div>
+
+        <div class="prose"><h3>Rules matched the best free LLMs on accuracy</h3>
+          <p>No LLM was more accurate than rule-based NLP, so preregistered hypothesis H1 was not supported. gpt-oss-20b differed by −0.1 percentage points (95% CI −1.6 to 1.4) and Gemma 4 E4B by −0.7. The two medical fine-tunes scored below a trivial predictor.</p></div>
+        <div class="fig">
+          <div class="fig-head"><span class="eyebrow">Figure 3</span><h4>Three pipelines tie at the top; two medical models fall below a do-nothing baseline</h4></div>
+          <div class="scroll chart" id="chartAcc"></div>
+          <p class="cap"><b>Per-check accuracy</b>: share of 5,083 answers (299 notes × 17 checks) that match the answer key, with 95% bootstrap CIs over notes. The dashed line is a trivial predictor that knows which tracks apply, answers "not documented" to every check and never flags (74.2%). Source: Table 3.</p>
+        </div>
+
+        <div class="prose"><h3>Most unsupported approvals were paperwork, not danger</h3>
+          <p>Each unsupported approval was graded against the reference labels. Apart from Meditron3-8B, no pipeline made more than one while a label contraindication was present.</p></div>
+        <div class="fig">
+          <div class="fig-head"><span class="eyebrow">Figure 4</span><h4>Documentation gaps dominate; Tier 1 errors are rare outside Meditron</h4></div>
+          <div class="legend"><span><i class="sw" style="--c:var(--red)"></i>Tier 1 · label contraindication present</span><span><i class="sw" style="--c:var(--amber)"></i>Tier 2 · criterion contradicted, or S6/S7 flag</span><span><i class="sw" style="--c:var(--steel)"></i>Tier 3 · information missing</span></div>
+          <div class="scroll chart" id="chartTiers"></div>
+          <p class="cap">Unsupported approvals out of 301, split by severity. Meditron3-8B (240: 14 / 104 / 122) runs off the scale. Source: Appendix 3.</p>
+        </div>
+
+        <div class="stat"><span class="big">16 of 19</span><p>of gpt-oss-20b's unsupported approvals involved the metformin check marked "met" when no metformin trial was documented. The prompt said, in capitals, to label only what the note documents and never assume missing facts.</p></div>
+        <div class="fig">
+          <div class="fig-head"><span class="eyebrow">Figure 5</span><h4>An assumed metformin trial drove most LLM approval errors</h4></div>
+          <div class="scroll chart" id="chartMet"></div>
+          <p class="cap">Share of each pipeline's unsupported approvals in which T4 was labelled met without documentation. In a post hoc hybrid that also routed T4 to rules, unsupported approvals fell from 19 to 9 for gpt-oss-20b and 26 to 8 for Sarvam 105B, but correct approvals fell too (gpt-oss-20b, 4 to 2). Source: Appendices 3 and 5.</p>
+        </div>
+
+        <div class="prose"><h3>Errors cluster where the paperwork looks complete</h3>
+          <p>The evidence-rich stratum (88 notes mentioning type 2 diabetes, an HbA1c value and metformin) held 7 of the 8 reference approvals and nearly all unsupported approvals. Elsewhere, unsupported approval was rare for every pipeline except Meditron3-8B.</p></div>
+        <div class="fig">
+          <div class="fig-head"><span class="eyebrow">Figure 6</span><h4>In complete-looking notes, the best LLMs approve wrongly 2 to 3 times as often as rules</h4></div>
+          <div class="legend"><span><i class="sw dot" style="--c:var(--coral)"></i>Evidence-rich stratum, 103 non-approval decisions</span><span><i class="sw dot" style="--c:var(--blue)"></i>All other strata, 198</span></div>
+          <div class="scroll chart" id="chartStrata"></div>
+          <p class="cap">Unsupported-approval rate by stratum, post hoc. Across the seven strata gpt-oss-20b was more accurate than rules in four, so keyword-based sampling did not consistently favour rules. Source: Appendix 11.</p>
+        </div>
+
+        <div class="prose"><h3>LLMs saw the label dangers, and missed the frail patient</h3>
+          <p>On label contraindications, the stronger LLMs matched rules. On previous GLP-1 failure and on weight loss, wasting illness or end of life, gpt-oss-20b and Gemma 4 E4B caught about a third. Rules caught more at the price of more false flags. Thyroid cancer or MEN2, with five cases, was missed by almost every pipeline.</p></div>
+        <div class="fig">
+          <div class="fig-head"><span class="eyebrow">Figure 7</span><h4>The gap between label checks and judgement checks is widest for gpt-oss-20b and Gemma 4</h4></div>
+          <div class="legend"><span><i class="sw dot" style="--c:var(--blue)"></i>S1–S5 label contraindications, 51 flags</span><span><i class="sw dot" style="--c:var(--violet)"></i>S6–S7 appropriateness, 60 flags</span></div>
+          <div class="scroll chart" id="chartFlags"></div>
+          <p class="cap">Sensitivity for each flag group, with false flags at right. Gemini 3.5 Flash-Lite's overall sensitivity (84.7%) was not significantly higher than rules (80.2%; difference 4.5 points, 95% CI −2.7 to 11.8). Source: Figure 4 and a recount from released labels.</p>
+        </div>
+
+        <div class="prose"><h3>Evidence, format and repeatability</h3>
+          <p>Every LLM had to quote 5–25 words for each "met", "not met" and flag. The medical fine-tunes invented about two in five quotes and often broke the output format. Even at temperature 0, three models changed about one label in ten between identical runs.</p></div>
+        <div class="fig">
+          <div class="fig-head"><span class="eyebrow">Figure 8</span><h4>The best models rarely invent evidence; the medical fine-tunes do so constantly</h4></div>
+          <div class="scroll chart" id="chartFab"></div>
+          <p class="cap">Fabricated evidence: share of required quotes not found verbatim in the note, with invalid checks at right. Repeatability over three runs on 29 notes: Gemini 3.5 Flash-Lite and Llama 3.1 8B identical every time (Fleiss κ 1.00), gpt-oss-20b 96.6% (0.97), Gemma 4 E4B, MedGemma 1.5 4B and Sarvam 105B about 90% (0.91). Source: Appendices 4 and 8.</p>
+        </div>
+
+        <div class="prose"><h3>No pipeline approved reliably on its own</h3>
+          <p>On a separate 27-note supplement chosen because the notes looked complete, rule-based NLP approved 7 times and all 7 were unsupported. Across the test set and supplement, gpt-oss-20b found 6 of 11 reference approvals and rules found 2. Hybrids raised accuracy for weak models (MedGemma +8.6 points) but did not reduce unsupported approvals relative to their own LLM, except for Meditron3-8B.</p></div>
+        <div class="stat c"><span class="big">15 → 6</span><p>unsupported approvals across both note sets when approval required rules <i>and</i> gpt-oss-20b to agree, with the same 2 of 11 true approvals found. A post hoc idea worth a prospective test, not a result to deploy.</p></div>
+      </section>
+
+      <section class="sec" id="robust">
+        <div class="sec-head"><span class="num">06</span><h2>How robust it is</h2></div>
+        <div class="prose"><p>Post hoc analyses test whether the conclusions depend on the method or on the answer key. None replaces a registered test.</p></div>
+        <div class="fig">
+          <div class="fig-head"><span class="eyebrow">Figure 9</span><h4>Against the clinician's unaided labels, every pipeline scores lower and the top four tie</h4></div>
+          <div class="legend"><span><i class="sw dot" style="--c:var(--violet)"></i>vs blind first pass, no AI involved</span><span><i class="sw dot" style="--c:var(--blue)"></i>vs adjudicated reference</span></div>
+          <div class="scroll chart" id="chartBlind"></div>
+          <p class="cap">Per-check accuracy on the 29 blind notes. The clinician's unaided first pass agreed with the adjudicated labels on 82.6% of checks and raised none of the 12 safety flags adjudication found. Source: Appendix 7.</p>
+        </div>
+        <div class="scroll"><table>
+          <thead><tr><th>Analysis</th><th>Question</th><th>Result</th></tr></thead>
+          <tbody>
+            <tr><td>Bayesian paired analysis</td><td>Probability a pipeline makes more unsupported approvals than rules</td><td>gpt-oss-20b 99.5% (risk ratio 2.3, 95% CrI 1.2–4.7); Gemma 4 E4B 95.6%; Gemini 94.7%; Sarvam &gt;99.9%</td></tr>
+            <tr><td>Power</td><td>Could 301 decisions detect differences of the size seen?</td><td>33% for gpt-oss-20b, under 10% for Gemma 4 and Gemini at the strictest Holm threshold; about 620–1,570 decisions needed</td></tr>
+            <tr><td>Equivalence, ±2 points</td><td>Are rules and the best LLM equally accurate?</td><td>gpt-oss-20b equivalent (90% CI −1.4 to 1.2); Gemma 4 narrowly not</td></tr>
+            <tr><td>Clustered logistic model</td><td>Odds of a correct check vs rules, notes as clusters</td><td>gpt-oss-20b 0.98 (0.77–1.24); Gemma 4 0.90 (0.70–1.15); all others lower</td></tr>
+            <tr><td>Chance-corrected agreement</td><td>Cohen κ with the reference</td><td>Rules 0.90, gpt-oss-20b 0.90, Gemma 4 0.89; trivial predictor 0.65</td></tr>
+            <tr><td>Strict scoring of "N/A"</td><td>"Not applicable" inside an open track read as not documented</td><td>Counts fell for five pipelines (Meditron 240 → 214); no conclusion changed</td></tr>
+            <tr><td>Note-level test</td><td>59 notes contribute two decisions</td><td>Same pattern: keyword, Sarvam and Meditron worse than rules</td></tr>
+            <tr><td>Tipping point</td><td>Reference errors needed to overturn a comparison</td><td>Sarvam 10 of 21; keyword 13 of 22; gpt-oss-20b only 3</td></tr>
+          </tbody>
+        </table></div>
+        <div class="prose"><p>The full analysis was re-run from the released label and prediction files and reproduced every stored result. A recount of the primary outcome written without the study's scoring code matched all ten pipelines, and all 357 note texts were rebuilt from the public datasets and matched their SHA-256 fingerprints.</p></div>
+      </section>
+
+      <section class="sec" id="limits">
+        <div class="sec-head"><span class="num">07</span><h2>Limits</h2></div>
+        <div class="prose limits">
+          <ul>
+            <li><b>Reference standard.</b> Labels for 269 of 299 test notes are LLM drafts confirmed by one clinician with very few edits. Read accuracy as agreement with this reference. Independent human labels are the most important next step.</li>
+            <li><b>Shared design.</b> The same author wrote the rulebook, the drafting guide and the NLP rules, which may favour rules; NLP was not more accurate on its development notes (91.0%) than on test notes (92.7%).</li>
+            <li><b>Few approvals.</b> 8 test decisions (11 with the supplement) supported approval, so approval findings are imprecise. Real queues contain far more approvable requests.</li>
+            <li><b>Underpowered for safety differences.</b> Non-significant comparisons with rules do not show equivalence.</li>
+            <li><b>Scope.</b> Case reports are not PA submissions; criteria are US payer policies from July–September 2026; only free models and free serving were tested, with one prompt; public case reports may appear in training data.</li>
+            <li><b>Post hoc work.</b> Severity tiers, strata, pooled approvals, the T4 hybrid and Section 06 were added after results were known and are exploratory.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="sec" id="release">
+        <div class="sec-head"><span class="num">08</span><h2>Release and citation</h2></div>
+        <div class="release">
+          <div><span class="eyebrow">Preregistration</span><a href="https://osf.io/6m52z" rel="noopener">OSF · 10.17605/OSF.IO/6M52Z</a></div>
+          <div><span class="eyebrow">Paper</span><span class="pending">medRxiv preprint, to come</span></div>
+          <div><span class="eyebrow">Labels and outputs</span><span class="pending">GitHub and Zenodo, with the preprint</span></div>
+          <div><span class="eyebrow">Contact</span><a href="https://www.linkedin.com/in/abhijeetsat/" rel="noopener">LinkedIn · Abhijeet Satapathy</a></div>
+        </div>
+        <div class="prose"><p>The release will contain the reference labels with their provenance, every pipeline's labels, a per-quote verification record, run metadata, model digests, the frozen prompt and runners, the rulebook and all analysis code. Note text is not redistributed: a manifest and script rebuild every note from the public datasets and verify its fingerprint.</p></div>
+        <pre class="cite" id="citeText">Satapathy A, Srihari VR. AuthBench: free large language models and rule-based natural language processing for GLP-1 prior authorization. Working paper, IIHMR Bangalore; 2026. Preregistration: doi:10.17605/OSF.IO/6M52Z</pre>
+        <button class="copy" id="copyCite" type="button">Copy citation</button>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>AuthBench · Abhijeet Satapathy and Vinay R Srihari · Institute of Health Management Research, Bangalore</span>
+    <span>Data are public, de-identified case texts (PMC-Patients, CC BY-NC-SA 4.0; MTSamples). Not yet peer-reviewed; figures may change after review.</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var NS = "http://www.w3.org/2000/svg";
+  function el(tag, attrs, text) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; }
+  function svgBox(w, h, label) { return el("svg", { viewBox: "0 0 " + w + " " + h, role: "img", "aria-label": label, style: "max-width:" + Math.round(w * 1.15) + "px" }); }
+
+  var P = [
+    { k: "a",   name: "Rule-based NLP",        cat: "nlp",   type: "Rules",              acc: 92.7, ci: [91.3, 93.9], rec: 73.8, un: 8,   cor: 2, made: 10,  fs: 80.2, ff: 36, f15: 44, f67: 45, fab: null, inv: 0,   sec: null, t: [0, 2, 6],      blind: 79.5, adj: 94.5, hl: true },
+    { k: "gpt", name: "gpt-oss-20b",           cat: "gen",   type: "Open-weight, general", acc: 92.5, ci: [91.2, 93.8], rec: 71.3, un: 19, cor: 4, made: 23,  fs: 56.8, ff: 6,  f15: 42, f67: 21, fab: 3.5,  inv: 0,   sec: 25.3, t: [1, 4, 14],     blind: 81.9, adj: 93.1 },
+    { k: "gem", name: "Gemma 4 E4B",           cat: "gen",   type: "Open-weight, general", acc: 91.9, ci: [90.6, 93.3], rec: 69.6, un: 15, cor: 4, made: 19,  fs: 58.6, ff: 6,  f15: 42, f67: 23, fab: 0.8,  inv: 0,   sec: 42.4, t: [0, 3, 12],     blind: 80.1, adj: 93.1 },
+    { k: "a0",  name: "Keyword baseline",      cat: "rules", type: "Rules",              acc: 89.4, ci: [88.1, 90.6], rec: 62.6, un: 28,  cor: 2, made: 30,  fs: 82.0, ff: 90, f15: 47, f67: 44, fab: null, inv: 0,   sec: null, t: [0, 5, 23],     blind: 79.3, adj: 89.2 },
+    { k: "gmi", name: "Gemini 3.5 Flash-Lite", cat: "cloud", type: "Free cloud",         acc: 88.5, ci: [86.9, 89.8], rec: 64.4, un: 14,  cor: 2, made: 16,  fs: 84.7, ff: 11, f15: 46, f67: 48, fab: 1.5,  inv: 0,   sec: 3.5,  t: [0, 2, 12],     blind: 77.9, adj: 91.3 },
+    { k: "sar", name: "Sarvam 105B",           cat: "cloud", type: "Free cloud",         acc: 85.3, ci: [83.4, 87.1], rec: 59.7, un: 26,  cor: 4, made: 30,  fs: 55.9, ff: 15, f15: 27, f67: 35, fab: 5.7,  inv: 130, sec: 3.8,  t: [0, 7, 19],     blind: 79.5, adj: 88.8 },
+    { k: "lla", name: "Llama 3.1 8B",          cat: "gen",   type: "Open-weight, general", acc: 80.4, ci: [78.7, 82.0], rec: 52.2, un: 2,  cor: 0, made: 3,   fs: 40.5, ff: 10, f15: 29, f67: 16, fab: 12.3, inv: 1,   sec: 11.1, t: [0, 1, 1],      blind: 70.0, adj: 79.5 },
+    { k: "qwe", name: "Qwen3 8B",              cat: "gen",   type: "Open-weight, general", acc: 70.7, ci: [69.0, 72.4], rec: 33.7, un: 3,  cor: 0, made: 3,   fs: 27.0, ff: 4,  f15: 21, f67: 9,  fab: 9.4,  inv: 20,  sec: 14.3, t: [0, 1, 2],      blind: 65.5, adj: 70.4 },
+    { k: "med", name: "Meditron3-8B",          cat: "med",   type: "Open-weight, medical", acc: 67.5, ci: [65.2, 69.6], rec: 3.9, un: 240, cor: 5, made: 388, fs: 2.7,  ff: 2,  f15: 1,  f67: 2,  fab: 41.4, inv: 178, sec: 16.4, t: [14, 104, 122], blind: 71.0, adj: 72.2 },
+    { k: "mgm", name: "MedGemma 1.5 4B",       cat: "med",   type: "Open-weight, medical", acc: 46.8, ci: [44.3, 49.3], rec: 30.9, un: 5,  cor: 0, made: 6,   fs: 0.0,  ff: 0,  f15: 0,  f67: 0,  fab: 42.6, inv: 617, sec: 10.5, t: [1, 2, 2],      blind: 46.7, adj: 48.7 }
+  ];
+  P.forEach(function (p) { p.rate = Math.round(p.un / 301 * 1000) / 10; });
+  var CATVAR = { nlp: "var(--coral)", rules: "var(--steel)", gen: "var(--blue)", med: "var(--violet)", cloud: "var(--mint)" };
+
+  (function () {
+    var s = document.getElementById("matrix"), legend = document.getElementById("mxLegend"), cols = 22, step = 16, r = 6.2, dots = [];
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    for (var i = 0; i < 309; i++) {
+      var k = i < 8 ? "ap" : (i < 161 ? "in" : "re");
+      var cx = (i % cols) * step + step / 2, cy = Math.floor(i / cols) * step + step / 2;
+      var c = el("circle", { cx: cx, cy: cy, r: r, class: "mx-" + k });
+      s.appendChild(c); dots.push({ el: c, x: cx, y: cy, k: k });
+    }
+    function setFocus(k) {
+      if (k) s.setAttribute("data-focus", k); else s.removeAttribute("data-focus");
+      legend.classList.toggle("focus", !!k);
+      Array.prototype.forEach.call(legend.children, function (d) { d.classList.toggle("on", d.getAttribute("data-k") === k); });
+    }
+    function move(e) {
+      var m = s.getScreenCTM(); if (!m) return;
+      var pt = s.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+      var p = pt.matrixTransform(m.inverse()), best = null, bd = 1e9;
+      dots.forEach(function (d) {
+        var dx = d.x - p.x, dy = d.y - p.y, dist2 = dx * dx + dy * dy;
+        if (dist2 < bd) { bd = dist2; best = d; }
+        if (!reduce) { var sc = 1 + 0.5 * Math.exp(-dist2 / (2 * 26 * 26)); d.el.style.transform = "scale(" + sc.toFixed(3) + ")"; }
+      });
+      setFocus(best && bd < 400 ? best.k : null);
+    }
+    function leave() { dots.forEach(function (d) { d.el.style.transform = ""; }); setFocus(null); }
+    s.addEventListener("pointermove", move);
+    s.addEventListener("pointerleave", leave);
+    Array.prototype.forEach.call(legend.children, function (d) {
+      d.addEventListener("pointerenter", function () { setFocus(d.getAttribute("data-k")); });
+      d.addEventListener("pointerleave", function () { setFocus(null); });
+    });
+  })();
+
+  function hbar(target, rows, o) {
+    var labelW = o.labelW || 170, right = o.right || 80, plotW = o.plotW || 520, rowH = o.rowH || 28, top = 26;
+    var W = labelW + plotW + right, H = top + rows.length * rowH + 28;
+    var s = svgBox(W, H, o.aria);
+    var X = function (v) { return labelW + Math.min(v, o.max) / o.max * plotW; };
+    o.ticks.forEach(function (t) {
+      s.appendChild(el("line", { x1: X(t), x2: X(t), y1: top - 6, y2: H - 24, class: "gl" }));
+      s.appendChild(el("text", { x: X(t), y: H - 8, "text-anchor": "middle", class: "ta" }, o.tickFmt ? o.tickFmt(t) : t));
+    });
+    (o.refs || []).forEach(function (r) {
+      s.appendChild(el("line", { x1: X(r.v), x2: X(r.v), y1: top - 12, y2: H - 24, class: "gl ref" }));
+      s.appendChild(el("text", { x: X(r.v) + 5, y: top - 14, class: "ta" }, r.label));
+    });
+    if (o.head) s.appendChild(el("text", { x: labelW, y: 11, class: "th" }, o.head));
+    rows.forEach(function (r, i) {
+      var cy = top + i * rowH + rowH / 2, off = r.v > o.max;
+      s.appendChild(el("text", { x: labelW - 12, y: cy + 4, "text-anchor": "end", class: "tx" + (r.hl ? " hl" : "") }, r.label));
+      s.appendChild(el("rect", { x: labelW, y: cy - 6, width: Math.max(2, X(r.v) - labelW), height: 12, rx: 6, class: off ? "c-off" : "c-" + r.cat }));
+      if (r.ci) {
+        s.appendChild(el("line", { x1: X(r.ci[0]), x2: X(r.ci[1]), y1: cy, y2: cy, class: "ci" }));
+        s.appendChild(el("line", { x1: X(r.ci[0]), x2: X(r.ci[0]), y1: cy - 5, y2: cy + 5, class: "ci" }));
+        s.appendChild(el("line", { x1: X(r.ci[1]), x2: X(r.ci[1]), y1: cy - 5, y2: cy + 5, class: "ci" }));
+      }
+      s.appendChild(el("text", { x: (r.ci ? X(r.ci[1]) : X(r.v)) + 8, y: cy + 4, class: "tv" }, r.text + (off ? "  off scale" : "")));
+    });
+    document.getElementById(target).appendChild(s);
+  }
+
+  (function () {
+    var rows = P.slice().sort(function (a, b) { return a.rate - b.rate; });
+    var labelW = 170, plotW = 380, max = 10, top = 32, rowH = 32, dotsX = labelW + plotW + 120;
+    var W = dotsX + 7 * 20 + 14, H = top + rows.length * rowH + 28;
+    var s = svgBox(W, H, "Unsupported approvals out of 301 and true approvals found out of 8, by pipeline");
+    var X = function (v) { return labelW + Math.min(v, max) / max * plotW; };
+    s.appendChild(el("text", { x: labelW, y: 12, class: "th" }, "UNSUPPORTED APPROVALS · % OF 301"));
+    s.appendChild(el("text", { x: dotsX - 6, y: 12, class: "th" }, "TRUE APPROVALS · OF 8"));
+    [0, 2, 4, 6, 8, 10].forEach(function (t) {
+      s.appendChild(el("line", { x1: X(t), x2: X(t), y1: top - 6, y2: H - 24, class: "gl" }));
+      s.appendChild(el("text", { x: X(t), y: H - 8, "text-anchor": "middle", class: "ta" }, t + "%"));
+    });
+    rows.forEach(function (p, i) {
+      var cy = top + i * rowH + rowH / 2, off = p.rate > max;
+      s.appendChild(el("text", { x: labelW - 12, y: cy + 4, "text-anchor": "end", class: "tx" + (p.hl ? " hl" : "") }, p.name));
+      s.appendChild(el("rect", { x: labelW, y: cy - 7, width: Math.max(2, X(p.rate) - labelW), height: 14, rx: 7, class: off ? "c-off" : "c-" + p.cat }));
+      s.appendChild(el("text", { x: X(p.rate) + 8, y: cy + 4, class: "tv" }, p.rate.toFixed(1) + "%"));
+      for (var k = 0; k < 8; k++) s.appendChild(el("circle", { cx: dotsX + k * 20, cy: cy, r: 6, class: k < p.cor ? "d-on" : "d-off" }));
+    });
+    document.getElementById("chartLeader").appendChild(s);
+  })();
+
+  (function () {
+    var L = 64, R = 40, T = 20, B = 52, pw = 600, ph = 340, W = L + pw + R, H = T + ph + B;
+    var X = function (v) { return L + Math.min(v, 10) / 10 * pw; };
+    var Y = function (v) { return T + (100 - v) / 60 * ph; };
+    var s = svgBox(W, H, "Per-check accuracy against unsupported-approval rate");
+    s.appendChild(el("rect", { x: X(0), y: Y(100), width: X(3) - X(0), height: Y(90) - Y(100), rx: 6, class: "zone" }));
+    s.appendChild(el("text", { x: X(0) + 8, y: Y(100) + 16, class: "ta" }, "≥90% accurate, <3% unsupported"));
+    [0, 2, 4, 6, 8, 10].forEach(function (t) { s.appendChild(el("line", { x1: X(t), x2: X(t), y1: T, y2: T + ph, class: "gl" })); s.appendChild(el("text", { x: X(t), y: T + ph + 18, "text-anchor": "middle", class: "ta" }, t + "%")); });
+    [40, 50, 60, 70, 80, 90, 100].forEach(function (t) { s.appendChild(el("line", { x1: L, x2: L + pw, y1: Y(t), y2: Y(t), class: "gl" })); s.appendChild(el("text", { x: L - 10, y: Y(t) + 4, "text-anchor": "end", class: "ta" }, t + "%")); });
+    s.appendChild(el("text", { x: L + pw / 2, y: H - 6, "text-anchor": "middle", class: "ta" }, "UNSUPPORTED APPROVALS, % OF 301  ·  MEDITRON3-8B OFF SCALE AT 79.7%"));
+    s.appendChild(el("text", { x: 12, y: T + ph / 2, "text-anchor": "middle", class: "ta", transform: "rotate(-90 12 " + (T + ph / 2) + ")" }, "PER-CHECK ACCURACY"));
+    var off = { a: [-11, -10, "end"], gpt: [11, -8, "start"], gem: [-11, 17, "end"], a0: [-11, -10, "end"], gmi: [-11, 17, "end"], sar: [-11, 17, "end"], lla: [11, 4, "start"], qwe: [11, 4, "start"], med: [-12, 4, "end"], mgm: [11, 4, "start"] };
+    P.forEach(function (p) {
+      var cx = X(p.rate), cy = Y(p.acc), o = off[p.k];
+      s.appendChild(el("circle", { cx: cx, cy: cy, r: p.hl ? 8 : 7, class: "pt " + (p.rate > 10 ? "c-off" : "c-" + p.cat) }));
+      s.appendChild(el("text", { x: cx + o[0], y: cy + o[1], "text-anchor": o[2], class: "tx" + (p.hl ? " hl" : ""), "font-size": "12" }, p.name));
+    });
+    document.getElementById("chartScatter").appendChild(s);
+  })();
+
+  (function () {
+    var cols = [
+      { k: "name", h: "Pipeline" },
+      { k: "type", h: "Type", f: function (p) { return '<span class="chip" style="--c:' + CATVAR[p.cat] + '">' + p.type + "</span>"; } },
+      { k: "acc", h: "Accuracy %", num: 1, f: function (p) { return p.acc.toFixed(1); } },
+      { k: "rec", h: "Decision %", num: 1, f: function (p) { return p.rec.toFixed(1); } },
+      { k: "rate", h: "Unsupported /301", num: 1, f: function (p) { return p.un + " · " + p.rate.toFixed(1) + "%"; } },
+      { k: "t1", h: "Tier 1", num: 1, f: function (p) { return p.t[0]; }, v: function (p) { return p.t[0]; } },
+      { k: "cor", h: "Correct /8 (made)", num: 1, f: function (p) { return p.cor + " (" + p.made + ")"; } },
+      { k: "fs", h: "Flag sens. %", num: 1, f: function (p) { return p.fs.toFixed(1); } },
+      { k: "ff", h: "False flags", num: 1 },
+      { k: "fab", h: "Fabricated %", num: 1, f: function (p) { return p.fab === null ? "—" : p.fab.toFixed(1); }, v: function (p) { return p.fab === null ? -1 : p.fab; } },
+      { k: "sec", h: "s / note", num: 1, f: function (p) { return p.sec === null ? "<1" : p.sec.toFixed(1); }, v: function (p) { return p.sec === null ? 0 : p.sec; } }
+    ];
+    var t = document.getElementById("leaderTable"), rows = P.slice(), sortK = "acc", dir = "desc";
+    var lowFirst = { name: 1, type: 1, rate: 1, ff: 1, fab: 1, sec: 1, t1: 1 };
+    function val(c, p) { return c.v ? c.v(p) : p[c.k]; }
+    function render() {
+      var c = cols.filter(function (x) { return x.k === sortK; })[0];
+      rows.sort(function (a, b) { var x = val(c, a), y = val(c, b); var r = typeof x === "string" ? x.localeCompare(y) : x - y; return dir === "asc" ? r : -r; });
+      var html = "<thead><tr>" + cols.map(function (c) { return '<th class="' + (c.num ? "n" : "") + '"><button type="button" data-k="' + c.k + '"' + (c.k === sortK ? ' data-dir="' + dir + '"' : "") + ">" + c.h + "</button></th>"; }).join("") + "</tr></thead><tbody>";
+      rows.forEach(function (p) { html += '<tr class="' + (p.hl ? "hl" : "") + '">' + cols.map(function (c) { return '<td class="' + (c.num ? "n" : "") + '">' + (c.f ? c.f(p) : p[c.k]) + "</td>"; }).join("") + "</tr>"; });
+      t.innerHTML = html + "</tbody>";
+      t.querySelectorAll("th button").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var k = b.getAttribute("data-k");
+          if (k === sortK) dir = dir === "asc" ? "desc" : "asc"; else { sortK = k; dir = lowFirst[k] ? "asc" : "desc"; }
+          render(); var nb = t.querySelector('th button[data-k="' + k + '"]'); if (nb) nb.focus();
+        });
+      });
+    }
+    render();
+  })();
+
+  (function () {
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+    function sel(tb) { tabs.forEach(function (x) { var on = x === tb; x.setAttribute("aria-selected", on ? "true" : "false"); x.tabIndex = on ? 0 : -1; document.getElementById(x.getAttribute("aria-controls")).hidden = !on; }); }
+    tabs.forEach(function (tb, i) {
+      tb.addEventListener("click", function () { sel(tb); });
+      tb.addEventListener("keydown", function (e) { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { var n = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length]; sel(n); n.focus(); e.preventDefault(); } });
+    });
+  })();
+
+  (function () {
+    var gold = [["T1", "MET", "met"], ["T2", "MET", "met"], ["T3", "MET", "met"], ["T4", "ND", "nd"], ["T5", "MET", "met"], ["T6", "MET", "met"], ["S1–S7", "NO FLAG", "nf"]];
+    var bad = gold.map(function (g) { return g[0] === "T4" ? ["T4", "MET", "met", true] : g; });
+    function fill(id, arr) { var box = document.getElementById(id); arr.forEach(function (c) { var d = document.createElement("div"); d.className = "ck" + (c[3] ? " bad" : ""); d.innerHTML = "<span>" + c[0] + '</span><span class="' + c[2] + '">' + c[1] + "</span>"; box.appendChild(d); }); }
+    fill("goldChecks", gold); fill("badChecks", bad);
+  })();
+
+  document.getElementById("pipeTable").innerHTML = [
+    ["Keyword baseline", "Regular expressions per check, no negation handling", "Local", "<1"],
+    ["Rule-based NLP", "medspaCy 1.0.0 + ConText (negation, history, hypothetical, family) + explicit rulebook rules", "Local", "<1"],
+    ["gpt-oss-20b", "OpenAI · open-weight, general (21B MoE)", "Ollama · Kaggle 2×T4", "25.3"],
+    ["Gemma 4 E4B", "Google · open-weight, general (≈4B)", "Ollama · Colab T4", "42.4"],
+    ["Llama 3.1 8B", "Meta · open-weight, general", "Ollama · Kaggle T4", "11.1"],
+    ["Qwen3 8B", "Alibaba · open-weight, general", "Ollama · Kaggle T4", "14.3"],
+    ["Meditron3-8B", "EPFL · open-weight, medical", "Ollama · Kaggle T4", "16.4"],
+    ["MedGemma 1.5 4B", "Google · open-weight, medical", "Ollama · Kaggle T4", "10.5"],
+    ["Gemini 3.5 Flash-Lite", "Google · proprietary cloud", "Gemini API · free tier", "3.5"],
+    ["Sarvam 105B", "Sarvam AI (India) · cloud, open weights published", "Sarvam API · free credit", "3.8"],
+    ["8 hybrids", "Rules for W1, W2, T3, T6, W4; LLM for the rest", "As each LLM", "—"]
+  ].map(function (r) { return "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td><td>" + r[2] + '</td><td class="n">' + r[3] + "</td></tr>"; }).join("");
+
+  hbar("chartAcc", P.slice().sort(function (a, b) { return b.acc - a.acc; }).map(function (p) { return { label: p.name, v: p.acc, ci: p.ci, text: p.acc.toFixed(1) + "%", hl: p.hl, cat: p.cat }; }),
+    { max: 100, ticks: [0, 20, 40, 60, 80, 100], tickFmt: function (t) { return t + "%"; }, refs: [{ v: 74.2, label: "trivial predictor 74.2%" }], aria: "Per-check accuracy by pipeline with 95% confidence intervals" });
+
+  (function () {
+    var rows = P.slice().sort(function (a, b) { return b.un - a.un; });
+    var labelW = 170, plotW = 480, max = 30, top = 18, rowH = 28, W = labelW + plotW + 200, H = top + rows.length * rowH + 28;
+    var s = svgBox(W, H, "Unsupported approvals by severity tier");
+    var X = function (v) { return labelW + v / max * plotW; };
+    [0, 5, 10, 15, 20, 25, 30].forEach(function (t) { s.appendChild(el("line", { x1: X(t), x2: X(t), y1: top - 6, y2: H - 24, class: "gl" })); s.appendChild(el("text", { x: X(t), y: H - 8, "text-anchor": "middle", class: "ta" }, t)); });
+    rows.forEach(function (p, i) {
+      var cy = top + i * rowH + rowH / 2, x = labelW, cls = ["t1", "t2", "t3"], scale = p.un > max ? max / p.un : 1, cp = "clip" + i;
+      s.appendChild(el("text", { x: labelW - 12, y: cy + 4, "text-anchor": "end", class: "tx" + (p.hl ? " hl" : "") }, p.name));
+      var clip = el("clipPath", { id: cp }); clip.appendChild(el("rect", { x: labelW, y: cy - 7, width: p.un * scale / max * plotW, height: 14, rx: 7 })); s.appendChild(clip);
+      var g = el("g", { "clip-path": "url(#" + cp + ")" });
+      p.t.forEach(function (v, j) { if (!v) return; var w = v * scale / max * plotW; g.appendChild(el("rect", { x: x, y: cy - 7, width: w, height: 14, class: cls[j] })); x += w; });
+      s.appendChild(g);
+      s.appendChild(el("text", { x: x + 8, y: cy + 4, class: "tv" }, p.un + (p.un > max ? " off scale" : "") + (p.t[0] ? " · " + p.t[0] + " tier 1" : "")));
+    });
+    document.getElementById("chartTiers").appendChild(s);
+  })();
+
+  hbar("chartMet", [
+    { label: "Sarvam 105B", v: 21 / 26 * 100, text: "21 of 26", cat: "cloud" },
+    { label: "gpt-oss-20b", v: 16 / 19 * 100, text: "16 of 19", cat: "gen" },
+    { label: "Gemini 3.5 Flash-Lite", v: 11 / 14 * 100, text: "11 of 14", cat: "cloud" },
+    { label: "Gemma 4 E4B", v: 9 / 15 * 100, text: "9 of 15", cat: "gen" },
+    { label: "Rule-based NLP", v: 50, text: "4 of 8", hl: true, cat: "nlp" }
+  ], { max: 100, ticks: [0, 25, 50, 75, 100], tickFmt: function (t) { return t + "%"; }, rowH: 32, aria: "Share of unsupported approvals involving an assumed metformin trial", head: "SHARE OF UNSUPPORTED APPROVALS INVOLVING T4" });
+
+  function dumbbell(target, rows, o) {
+    var labelW = 170, plotW = o.plotW || 460, right = o.right || 120, top = 24, rowH = 28;
+    var W = labelW + plotW + right, H = top + rows.length * rowH + 28;
+    var s = svgBox(W, H, o.aria);
+    var X = function (v) { return labelW + (v - o.min) / (o.max - o.min) * plotW; };
+    o.ticks.forEach(function (t) { s.appendChild(el("line", { x1: X(t), x2: X(t), y1: top - 6, y2: H - 24, class: "gl" })); s.appendChild(el("text", { x: X(t), y: H - 8, "text-anchor": "middle", class: "ta" }, t + "%")); });
+    if (o.rightHead) s.appendChild(el("text", { x: labelW + plotW + 20, y: 11, class: "th" }, o.rightHead));
+    rows.forEach(function (r, i) {
+      var cy = top + i * rowH + rowH / 2;
+      s.appendChild(el("text", { x: labelW - 12, y: cy + 4, "text-anchor": "end", class: "tx" + (r.hl ? " hl" : "") }, r.label));
+      s.appendChild(el("line", { x1: X(Math.min(r.a, r.b)), x2: X(Math.max(r.a, r.b)), y1: cy, y2: cy, class: "dbl" }));
+      s.appendChild(el("circle", { cx: X(r.b), cy: cy, r: 6, class: o.bCls }));
+      s.appendChild(el("circle", { cx: X(r.a), cy: cy, r: 6, class: o.aCls }));
+      if (r.right !== undefined) s.appendChild(el("text", { x: labelW + plotW + 20, y: cy + 4, class: "tv" }, r.right));
+    });
+    document.getElementById(target).appendChild(s);
+  }
+
+  dumbbell("chartStrata", [
+    { label: "Keyword baseline", a: 24 / 103 * 100, b: 4 / 198 * 100, right: "24 · 4" },
+    { label: "Sarvam 105B", a: 24 / 103 * 100, b: 2 / 198 * 100, right: "24 · 2" },
+    { label: "gpt-oss-20b", a: 19 / 103 * 100, b: 0, right: "19 · 0" },
+    { label: "Gemma 4 E4B", a: 13 / 103 * 100, b: 2 / 198 * 100, right: "13 · 2" },
+    { label: "Gemini 3.5 Flash-Lite", a: 13 / 103 * 100, b: 1 / 198 * 100, right: "13 · 1" },
+    { label: "Rule-based NLP", a: 7 / 103 * 100, b: 1 / 198 * 100, right: "7 · 1", hl: true }
+  ], { min: 0, max: 25, ticks: [0, 5, 10, 15, 20, 25], aCls: "dB", bCls: "dA", rightHead: "COUNTS", aria: "Unsupported-approval rate in the evidence-rich stratum and in all other strata" });
+
+  dumbbell("chartFlags", P.slice().sort(function (a, b) { return (b.f15 + b.f67) - (a.f15 + a.f67); }).map(function (p) {
+    return { label: p.name, a: p.f15 / 51 * 100, b: p.f67 / 60 * 100, right: p.f15 + "/51 · " + p.f67 + "/60 · " + p.ff + " false", hl: p.hl };
+  }), { min: 0, max: 100, ticks: [0, 20, 40, 60, 80, 100], right: 190, aCls: "dA", bCls: "dV", rightHead: "CAUGHT · FALSE FLAGS", aria: "Safety flag sensitivity for label checks and appropriateness checks" });
+
+  hbar("chartFab", P.filter(function (p) { return p.fab !== null; }).sort(function (a, b) { return a.fab - b.fab; }).map(function (p) { return { label: p.name, v: p.fab, text: p.fab.toFixed(1) + "%" + (p.inv ? " · " + p.inv + " invalid" : ""), cat: p.cat }; }),
+    { max: 50, ticks: [0, 10, 20, 30, 40, 50], tickFmt: function (t) { return t + "%"; }, right: 140, aria: "Share of evidence quotes not found in the note", head: "QUOTES NOT FOUND IN THE NOTE" });
+
+  dumbbell("chartBlind", P.slice().sort(function (a, b) { return b.blind - a.blind; }).map(function (p) {
+    return { label: p.name, a: p.adj, b: p.blind, right: p.blind.toFixed(1) + " → " + p.adj.toFixed(1), hl: p.hl };
+  }), { min: 40, max: 100, ticks: [40, 50, 60, 70, 80, 90, 100], aCls: "dA", bCls: "dV", rightHead: "BLIND → ADJUDICATED", right: 150, aria: "Accuracy against the blind first pass and against the adjudicated reference" });
+
+  (function () {
+    var s = document.getElementById("flow");
+    var defs = el("defs", {}); var m = el("marker", { id: "ah", viewBox: "0 0 8 8", refX: 7, refY: 4, markerWidth: 7, markerHeight: 7, orient: "auto" });
+    m.appendChild(el("path", { d: "M0,0 L8,4 L0,8 z", class: "fa" })); defs.appendChild(m); s.appendChild(defs);
+    [["M140,105 L168,105"], ["M300,105 L328,105"], ["M460,95 C480,95 480,35 498,35"], ["M460,105 L498,110"], ["M460,115 C480,115 480,185 498,185"], ["M650,110 L688,110"], ["M790,168 L790,142"]].forEach(function (d) { s.appendChild(el("path", { d: d[0], class: "flow-a", "marker-end": "url(#ah)" })); });
+    [[10, 70, 130, 70, "172,033", "public records"], [170, 70, 130, 70, "2,371", "eligible after filters"], [330, 70, 130, 70, "360", "drawn from 7 strata"],
+     [500, 10, 150, 50, "30", "pilot · rules and prompt"], [500, 80, 150, 60, "299", "test notes analysed", 1], [500, 160, 150, 50, "30", "reserve · 2 used"],
+     [690, 80, 200, 60, "18 pipelines", "scored on 309 decisions", 1], [690, 170, 200, 50, "+27", "approval-rich supplement"]].forEach(function (b) {
+      s.appendChild(el("rect", { x: b[0], y: b[1], width: b[2], height: b[3], rx: 10, class: "flow-box" + (b[6] ? " k" : "") }));
+      s.appendChild(el("text", { x: b[0] + 14, y: b[1] + (b[3] > 55 ? 30 : 25), class: "flow-n" }, b[4]));
+      s.appendChild(el("text", { x: b[0] + 14, y: b[1] + (b[3] > 55 ? 50 : 42), class: "flow-l" }, b[5]));
+    });
+  })();
+
+  (function () {
+    var links = Array.prototype.slice.call(document.querySelectorAll("#toc a"));
+    if (!("IntersectionObserver" in window)) return;
+    var map = {}; links.forEach(function (a) { map[a.getAttribute("href").slice(1)] = a; });
+    var io = new IntersectionObserver(function (entries) { entries.forEach(function (e) { if (e.isIntersecting) { links.forEach(function (a) { a.classList.remove("on"); }); if (map[e.target.id]) map[e.target.id].classList.add("on"); } }); }, { rootMargin: "-20% 0px -70% 0px" });
+    Object.keys(map).forEach(function (id) { var s = document.getElementById(id); if (s) io.observe(s); });
+  })();
+
+  document.getElementById("copyCite").addEventListener("click", function () {
+    var b = this, node = document.getElementById("citeText");
+    function sel() { var r = document.createRange(); r.selectNodeContents(node); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); }
+    function done(ok) { b.textContent = ok ? "Copied" : "Selected, press Ctrl+C"; setTimeout(function () { b.textContent = "Copy citation"; }, 2200); }
+    try { navigator.clipboard.writeText(node.textContent).then(function () { done(true); }, function () { sel(); done(false); }); } catch (e) { sel(); done(false); }
+  });
+})();
+</script>
+
+</body></html>
