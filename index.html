@@ -868,4 +868,14 @@ footer .wrap { padding-block: 2rem 3rem; display: flex; flex-direction: column; 
 })();
 </script>
 
+<script>
+/* visitor counter (abacus.jasoncameron.dev). Add ?notrack once to stop counting your own visits on this browser. */
+(function(){try{
+var K="authbench",NS="abhisat16-site",A="https://abacus.jasoncameron.dev/hit/"+NS+"/";
+if(/[?&]notrack/.test(location.search)){localStorage.setItem("abh_notrack","1");return;}
+if(localStorage.getItem("abh_notrack"))return;
+fetch(A+K+"-views").catch(function(){});
+if(!localStorage.getItem("abh_seen_"+K)){localStorage.setItem("abh_seen_"+K,"1");fetch(A+K+"-visitors").catch(function(){});}
+}catch(e){}})();
+</script>
 </body></html>
